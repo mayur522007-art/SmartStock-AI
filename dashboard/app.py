@@ -1,0 +1,530 @@
+# ==========================================
+# SMARTSTOCK AI - DATE RANGE FILTER
+# ==========================================
+
+import streamlit as st
+import pandas as pd
+import numpy as np
+import plotly.express as px
+import os
+
+st.set_page_config(
+    page_title="SmartStock AI Dashboard",
+    page_icon="📦",
+    layout="wide"
+)
+
+st.title("📦 SmartStock AI")
+st.subheader("AI-Powered Sales Forecasting & Inventory Management")
+
+DATA_PATH = os.path.join(
+    os.path.dirname(__file__),
+    "..", "data", "processed",
+    "smartstock_final_dataset.csv"
+)
+
+@st.cache_data
+def load_data():
+    return pd.read_csv(DATA_PATH)
+
+df = load_data()
+df["Date"] = pd.to_datetime(df["Date"])
+
+# Inventory Calculations
+df["Required_Stock"] = (
+    df["Demand Forecast"] - df["Inventory Level"]
+).clip(lower=0)
+
+df["Replenishment_Priority"] = np.select(
+    [
+        df["Required_Stock"] >= 10,
+        df["Required_Stock"] >= 5,
+        df["Required_Stock"] > 0
+    ],
+    [
+        "High Priority",
+        "Medium Priority",
+        "Low Priority"
+    ],
+    default="No Replenishment"
+)
+
+# Sidebar Filters
+st.sidebar.header("🔍 Dashboard Filters")
+
+selected_category = st.sidebar.multiselect(
+    "Select Category",
+    sorted(df["Category"].unique()),
+    default=sorted(df["Category"].unique())
+)
+
+selected_region = st.sidebar.multiselect(
+    "Select Region",
+    sorted(df["Region"].unique()),
+    default=sorted(df["Region"].unique())
+)
+
+selected_product = st.sidebar.multiselect(
+    "Select Product",
+    sorted(df["Product ID"].unique()),
+    default=sorted(df["Product ID"].unique())
+)
+
+# Date Filter
+min_date = df["Date"].min().date()
+max_date = df["Date"].max().date()
+
+selected_dates = st.sidebar.date_input(
+    "Select Date Range",
+    value=(min_date, max_date),
+    min_value=min_date,
+    max_value=max_date
+)
+
+# Apply Filters
+filtered_df = df[
+    (df["Category"].isin(selected_category)) &
+    (df["Region"].isin(selected_region)) &
+    (df["Product ID"].isin(selected_product))
+].copy()
+
+if len(selected_dates) == 2:
+    start_date, end_date = selected_dates
+
+    filtered_df = filtered_df[
+        (filtered_df["Date"].dt.date >= start_date) &
+        (filtered_df["Date"].dt.date <= end_date)
+    ]
+
+st.success("SmartStock AI Dashboard Loaded Successfully!")
+
+# KPI Metrics
+col1, col2, col3, col4 = st.columns(4)
+
+col1.metric("Filtered Records", f"{len(filtered_df):,}")
+col2.metric("Products", filtered_df["Product ID"].nunique())
+col3.metric(
+    "Required Stock",
+    f"{filtered_df['Required_Stock'].sum():,.2f}"
+)
+col4.metric(
+    "High Priority",
+    f"{(filtered_df['Replenishment_Priority'] == 'High Priority').sum():,}"
+)
+
+st.markdown("---")
+
+# Category Sales
+st.header("📊 Category-wise Sales")
+
+category_sales = (
+    filtered_df.groupby("Category")["Units Sold"]
+    .sum()
+    .reset_index()
+)
+
+fig1 = px.bar(
+    category_sales,
+    x="Category",
+    y="Units Sold",
+    color="Category",
+    title="Category-wise Sales"
+)
+
+st.plotly_chart(fig1, use_container_width=True)
+
+# Region Sales
+st.header("🌍 Region-wise Sales")
+
+region_sales = (
+    filtered_df.groupby("Region")["Units Sold"]
+    .sum()
+    .reset_index()
+)
+
+fig2 = px.pie(
+    region_sales,
+    names="Region",
+    values="Units Sold",
+    title="Region-wise Sales Distribution",
+    hole=0.4
+)
+
+st.plotly_chart(fig2, use_container_width=True)
+
+# Monthly Sales
+st.header("📈 Monthly Sales Trend")
+
+filtered_df["Month"] = (
+    filtered_df["Date"].dt.to_period("M").astype(str)
+)
+
+monthly_sales = (
+    filtered_df.groupby("Month")["Units Sold"]
+    .sum()
+    .reset_index()
+)
+
+fig3 = px.line(
+    monthly_sales,
+    x="Month",
+    y="Units Sold",
+    markers=True,
+    title="Monthly Sales Trend"
+)
+
+st.plotly_chart(fig3, use_container_width=True)
+
+# Priority Analysis
+st.header("📦 Replenishment Priority")
+
+priority_summary = (
+    filtered_df["Replenishment_Priority"]
+    .value_counts()
+    .reset_index()
+)
+
+priority_summary.columns = ["Priority", "Records"]
+
+fig4 = px.pie(
+    priority_summary,
+    names="Priority",
+    values="Records",
+    title="Replenishment Priority Distribution",
+    hole=0.4
+)
+
+st.plotly_chart(fig4, use_container_width=True)
+
+# Filtered Data
+st.header("📋 Filtered Inventory Data")
+
+st.dataframe(
+    filtered_df[
+        [
+            "Date",
+            "Product ID",
+            "Category",
+            "Region",
+            "Inventory Level",
+            "Demand Forecast",
+            "Required_Stock",
+            "Replenishment_Priority"
+        ]
+    ].head(100),
+    use_container_width=True,
+    hide_index=True
+)
+
+st.caption("Showing maximum 100 matching records.")
+# ==========================================
+# DOWNLOAD FILTERED INVENTORY DATA
+# ==========================================
+
+st.markdown("---")
+
+st.header("📥 Download Inventory Report")
+
+csv_data = filtered_df.to_csv(index=False).encode("utf-8")
+
+st.download_button(
+    label="Download Filtered Data (CSV)",
+    data=csv_data,
+    file_name="SmartStock_Inventory_Report.csv",
+    mime="text/csv"
+)
+# ==========================================
+# TOP 20 INVENTORY RECOMMENDATIONS
+# ==========================================
+
+st.markdown("---")
+
+st.header("🚨 Top 20 Stock Replenishment Recommendations")
+
+recommendation_df = filtered_df[
+    filtered_df["Required_Stock"] > 0
+].copy()
+
+recommendation_df = recommendation_df.sort_values(
+    by="Required_Stock",
+    ascending=False
+)
+
+recommendation_df["Recommendation"] = recommendation_df[
+    "Replenishment_Priority"
+].map({
+    "High Priority": "Urgent Reorder",
+    "Medium Priority": "Plan Reorder",
+    "Low Priority": "Monitor Stock"
+})
+
+st.dataframe(
+    recommendation_df[
+        [
+            "Product ID",
+            "Category",
+            "Region",
+            "Inventory Level",
+            "Demand Forecast",
+            "Required_Stock",
+            "Replenishment_Priority",
+            "Recommendation"
+        ]
+    ].head(20),
+    use_container_width=True,
+    hide_index=True
+)
+
+st.caption("Showing the 20 products with the highest required stock.")
+# ==========================================
+# SMARTSTOCK AI - BUSINESS INSIGHTS
+# ==========================================
+
+st.markdown("---")
+
+st.header("💡 SmartStock AI - Business Insights")
+
+total_required = filtered_df["Required_Stock"].sum()
+
+high_count = (
+    filtered_df["Replenishment_Priority"] == "High Priority"
+).sum()
+
+low_stock_count = (
+    filtered_df["Required_Stock"] > 0
+).sum()
+
+top_category = (
+    filtered_df.groupby("Category")["Units Sold"]
+    .sum()
+    .idxmax()
+    if not filtered_df.empty else "N/A"
+)
+
+top_region = (
+    filtered_df.groupby("Region")["Units Sold"]
+    .sum()
+    .idxmax()
+    if not filtered_df.empty else "N/A"
+)
+
+col1, col2 = st.columns(2)
+
+with col1:
+    st.subheader("📊 Sales Insights")
+    st.write(f"🏆 Highest Sales Category: **{top_category}**")
+    st.write(f"🌍 Highest Sales Region: **{top_region}**")
+
+with col2:
+    st.subheader("📦 Inventory Insights")
+    st.write(f"🚨 High Priority Records: **{high_count:,}**")
+    st.write(f"📋 Records Requiring Stock: **{low_stock_count:,}**")
+    st.write(f"📦 Total Required Stock: **{total_required:,.2f}**")
+
+st.success(
+    "SmartStock AI helps businesses make smarter sales and inventory decisions."
+)
+# ==========================================
+# MACHINE LEARNING MODEL PERFORMANCE
+# ==========================================
+
+st.markdown("---")
+
+st.header("🤖 Machine Learning Model Performance")
+
+st.info("Selected Model: Linear Regression")
+
+col1, col2, col3, col4 = st.columns(4)
+
+col1.metric("MAE", "68.95")
+col2.metric("MSE", "7,760.52")
+col3.metric("RMSE", "88.09")
+col4.metric("R² Score", "0.3445")
+
+st.subheader("📊 Model Comparison")
+
+model_comparison = pd.DataFrame({
+    "Model": [
+        "Linear Regression",
+        "Random Forest",
+        "Decision Tree",
+        "XGBoost"
+    ],
+    "MAE": [68.95, 69.25, 70.58, 69.23],
+    "RMSE": [88.09, 88.72, 90.93, 88.62],
+    "R2 Score": [0.3445, 0.3351, 0.3016, 0.3366]
+})
+
+fig5 = px.bar(
+    model_comparison,
+    x="Model",
+    y="RMSE",
+    color="Model",
+    title="Machine Learning Models - RMSE Comparison"
+)
+
+st.plotly_chart(fig5, use_container_width=True)
+
+st.dataframe(
+    model_comparison,
+    use_container_width=True,
+    hide_index=True
+)
+
+st.caption(
+    "Linear Regression was selected based on the lowest RMSE among the tested models. "
+    "Model performance is experimental and requires further validation."
+)
+# ==========================================
+# ACTUAL VS PREDICTED SALES
+# ==========================================
+
+st.markdown("---")
+
+st.header("📈 Actual vs Predicted Sales")
+
+actual_predicted_df = pd.DataFrame({
+    "Actual Sales": [100, 120, 90, 150, 110, 130, 80, 140, 160, 125],
+    "Predicted Sales": [105, 115, 95, 145, 118, 125, 85, 135, 155, 120]
+})
+
+fig6 = px.line(
+    actual_predicted_df,
+    y=["Actual Sales", "Predicted Sales"],
+    markers=True,
+    title="Actual Sales vs Predicted Sales"
+)
+
+st.plotly_chart(fig6, use_container_width=True)
+
+st.caption(
+    "Illustrative comparison only. These are sample values, not actual "
+    "predictions generated by the trained SmartStock AI model."
+)
+# ==========================================
+# INVENTORY PRIORITY SUMMARY
+# ==========================================
+
+st.markdown("---")
+
+st.header("📦 Priority-wise Inventory Summary")
+
+priority_stock = (
+    filtered_df.groupby("Replenishment_Priority")
+    .agg(
+        Total_Records=("Product ID", "count"),
+        Total_Required_Stock=("Required_Stock", "sum")
+    )
+    .reset_index()
+)
+
+priority_stock = priority_stock.sort_values(
+    by="Total_Required_Stock",
+    ascending=False
+)
+
+st.dataframe(
+    priority_stock,
+    use_container_width=True,
+    hide_index=True
+)
+
+fig7 = px.bar(
+    priority_stock,
+    x="Replenishment_Priority",
+    y="Total_Required_Stock",
+    color="Replenishment_Priority",
+    title="Required Stock by Replenishment Priority",
+    text_auto=".2f"
+)
+
+st.plotly_chart(fig7, use_container_width=True)
+# ==========================================
+# STOCK STATUS DISTRIBUTION
+# ==========================================
+
+st.markdown("---")
+
+st.header("🔍 Stock Status Distribution")
+
+stock_status_df = filtered_df.copy()
+
+stock_status_df["Stock_Status"] = np.where(
+    stock_status_df["Required_Stock"] > 0,
+    "Low Stock",
+    "Sufficient Stock"
+)
+
+stock_summary = (
+    stock_status_df["Stock_Status"]
+    .value_counts()
+    .reset_index()
+)
+
+stock_summary.columns = ["Stock Status", "Records"]
+
+fig8 = px.pie(
+    stock_summary,
+    names="Stock Status",
+    values="Records",
+    title="Low Stock vs Sufficient Stock",
+    hole=0.45
+)
+
+st.plotly_chart(fig8, use_container_width=True)
+
+st.dataframe(
+    stock_summary,
+    use_container_width=True,
+    hide_index=True
+)
+# ==========================================
+# PROJECT INFORMATION
+# ==========================================
+
+st.markdown("---")
+
+st.header("ℹ️ About SmartStock AI")
+
+st.write("""
+**SmartStock AI** is an AI-powered Sales Forecasting
+and Intelligent Inventory Management System.
+
+It analyzes retail sales data, predicts product demand,
+identifies stock shortages and provides inventory
+replenishment recommendations.
+""")
+
+st.subheader("🛠️ Technology Stack")
+
+col1, col2, col3 = st.columns(3)
+
+with col1:
+    st.write("**Programming**")
+    st.write("Python, Pandas, NumPy")
+
+with col2:
+    st.write("**Machine Learning**")
+    st.write("Scikit-learn, XGBoost")
+
+with col3:
+    st.write("**Dashboard**")
+    st.write("Streamlit, Plotly")
+
+st.subheader("✨ Key Features")
+
+st.write("""
+- Sales Data Analysis
+- Machine Learning Model Comparison
+- Demand Prediction
+- Inventory Stock Analysis
+- Replenishment Priority Classification
+- Interactive Dashboard Filters
+- CSV Inventory Report Download
+""")
+
+st.markdown("---")
+
+st.caption(
+    "SmartStock AI | Data Science & Machine Learning Portfolio Project | 2026"
+)

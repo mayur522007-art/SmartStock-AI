@@ -1,0 +1,6 @@
+Product ID,Expected Demand,Current Stock,Required Stock,Priority,Recommendation
+P0001,125.63,30,95.63,High Priority,Urgent Reorder
+P0002,86.51,30,56.51,High Priority,Urgent Reorder
+P0003,147.33,30,117.33,High Priority,Urgent Reorder
+P0004,79.05,30,49.05,High Priority,Urgent Reorder
+P0005,111.22,30,81.22,High Priority,Urgent Reorder
