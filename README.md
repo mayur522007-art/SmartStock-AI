@@ -1,5 +1,5 @@
-
 # 📦 SmartStock AI
+
 ### AI-Powered Sales Forecasting & Intelligent Inventory Management System
 
 SmartStock AI is a Data Science and Machine Learning project designed to analyze retail sales data, predict product demand, identify inventory shortages, and support smarter stock replenishment decisions.
@@ -15,11 +15,11 @@ SmartStock AI is a Data Science and Machine Learning project designed to analyze
 
 ## 📊 Dataset Information
 
-- Total Records: 73,100
-- Total Products: 20
-- Total Categories: 5
-- Total Regions: 4
-- Dataset Type: Retail Store Inventory
+- **Total Records:** 73,100
+- **Total Products:** 20
+- **Total Categories:** 5
+- **Total Regions:** 4
+- **Dataset Type:** Retail Store Inventory
 
 ## 🧠 Machine Learning Models
 
@@ -41,7 +41,7 @@ The following models were trained and compared:
 
 Linear Regression achieved the lowest RMSE among the tested models.
 
-Note: These are experimental results. Further validation and improvements are required before production use.
+*Note: These are experimental results. Further validation and improvements are required before production use.*
 
 ## 📦 Inventory Management
 
@@ -54,9 +54,13 @@ The project includes:
 
 ## 📈 Interactive Dashboard
 
-Built using Streamlit and Plotly.
+Built using **Streamlit and Plotly**.
 
-Dashboard features:
+### Dashboard Preview
+
+![SmartStock AI Dashboard](screenshots/dashboard-overview.png)
+
+### Dashboard Features
 
 - Category-wise sales analysis.
 - Region-wise sales analysis.
@@ -84,18 +88,18 @@ Dashboard features:
 
 ```text
 SmartStock-AI/
-├── api/
 ├── dashboard/
 │   └── app.py
 ├── data/
 │   ├── raw/
 │   └── processed/
-├── docs/
 ├── models/
+│   ├── smartstock_encoder.pkl
+│   └── smartstock_linear_regression.pkl
 ├── notebooks/
-├── reports/
-├── src/
-├── tests/
+│   └── 01_project_introduction.ipynb
+├── screenshots/
+│   └── dashboard-overview.png
 ├── .gitignore
 ├── README.md
 ├── requirements.txt
@@ -107,7 +111,7 @@ SmartStock-AI/
 ### 1. Clone the repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/mayur522007-art/SmartStock-AI.git
 cd SmartStock-AI
 ```
 
@@ -137,6 +141,10 @@ pip install -r requirements.txt
 python -m streamlit run dashboard/app.py
 ```
 
+The dashboard will open at:
+
+`http://localhost:8501`
+
 ## ⚠️ Limitations
 
 - Current model performance is experimental.
@@ -149,6 +157,10 @@ python -m streamlit run dashboard/app.py
 **Mayur Bharambe**
 
 Data Science & Machine Learning Portfolio Project
+
+**GitHub:** [mayur522007-art](https://github.com/mayur522007-art)
+
+**Project Repository:** [SmartStock AI](https://github.com/mayur522007-art/SmartStock-AI)
 
 ---
 
