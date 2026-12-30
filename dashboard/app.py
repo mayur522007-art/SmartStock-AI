@@ -274,6 +274,10 @@ recommendation_df["Recommendation"] = recommendation_df[
     "Low Priority": "Monitor Stock"
 })
 
+# Round numeric recommendation values to 2 decimal places
+recommendation_df["Demand Forecast"] = recommendation_df["Demand Forecast"].round(2)
+recommendation_df["Required_Stock"] = recommendation_df["Required_Stock"].round(2)
+
 st.dataframe(
     recommendation_df[
         [
