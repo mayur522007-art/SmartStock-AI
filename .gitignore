@@ -29,3 +29,5 @@ env/
 # Operating System files
 .DS_Store
 Thumbs.db
+
+dashboard/app_backup_before_premium.py

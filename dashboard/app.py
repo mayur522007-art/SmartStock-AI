@@ -10,11 +10,27 @@ import os
 
 st.set_page_config(
     page_title="SmartStock AI Dashboard",
-    page_icon="📦",
+    page_icon="\U0001F4E6",
     layout="wide"
 )
 
-st.title("📦 SmartStock AI")
+# ==========================================
+# LOAD PREMIUM DASHBOARD CSS
+# ==========================================
+
+CSS_PATH = os.path.join(
+    os.path.dirname(__file__),
+    "style.css"
+)
+
+if os.path.exists(CSS_PATH):
+    with open(CSS_PATH, "r", encoding="utf-8") as css_file:
+        st.markdown(
+            f"<style>{css_file.read()}</style>",
+            unsafe_allow_html=True
+        )
+
+st.title(" SmartStock AI")
 st.subheader("AI-Powered Sales Forecasting & Inventory Management")
 
 DATA_PATH = os.path.join(
@@ -50,7 +66,7 @@ df["Replenishment_Priority"] = np.select(
 )
 
 # Sidebar Filters
-st.sidebar.header("🔍 Dashboard Filters")
+st.sidebar.header(" Dashboard Filters")
 
 selected_category = st.sidebar.multiselect(
     "Select Category",
@@ -115,7 +131,7 @@ col4.metric(
 st.markdown("---")
 
 # Category Sales
-st.header("📊 Category-wise Sales")
+st.header(" Category-wise Sales")
 
 category_sales = (
     filtered_df.groupby("Category")["Units Sold"]
@@ -131,10 +147,10 @@ fig1 = px.bar(
     title="Category-wise Sales"
 )
 
-st.plotly_chart(fig1, use_container_width=True)
+st.plotly_chart(fig1, width='stretch')
 
 # Region Sales
-st.header("🌍 Region-wise Sales")
+st.header(" Region-wise Sales")
 
 region_sales = (
     filtered_df.groupby("Region")["Units Sold"]
@@ -150,10 +166,10 @@ fig2 = px.pie(
     hole=0.4
 )
 
-st.plotly_chart(fig2, use_container_width=True)
+st.plotly_chart(fig2, width='stretch')
 
 # Monthly Sales
-st.header("📈 Monthly Sales Trend")
+st.header(" Monthly Sales Trend")
 
 filtered_df["Month"] = (
     filtered_df["Date"].dt.to_period("M").astype(str)
@@ -173,10 +189,10 @@ fig3 = px.line(
     title="Monthly Sales Trend"
 )
 
-st.plotly_chart(fig3, use_container_width=True)
+st.plotly_chart(fig3, width='stretch')
 
 # Priority Analysis
-st.header("📦 Replenishment Priority")
+st.header(" Replenishment Priority")
 
 priority_summary = (
     filtered_df["Replenishment_Priority"]
@@ -194,10 +210,10 @@ fig4 = px.pie(
     hole=0.4
 )
 
-st.plotly_chart(fig4, use_container_width=True)
+st.plotly_chart(fig4, width='stretch')
 
 # Filtered Data
-st.header("📋 Filtered Inventory Data")
+st.header(" Filtered Inventory Data")
 
 st.dataframe(
     filtered_df[
@@ -212,7 +228,7 @@ st.dataframe(
             "Replenishment_Priority"
         ]
     ].head(100),
-    use_container_width=True,
+    width='stretch',
     hide_index=True
 )
 
@@ -223,7 +239,7 @@ st.caption("Showing maximum 100 matching records.")
 
 st.markdown("---")
 
-st.header("📥 Download Inventory Report")
+st.header(" Download Inventory Report")
 
 csv_data = filtered_df.to_csv(index=False).encode("utf-8")
 
@@ -239,7 +255,7 @@ st.download_button(
 
 st.markdown("---")
 
-st.header("🚨 Top 20 Stock Replenishment Recommendations")
+st.header(" Top 20 Stock Replenishment Recommendations")
 
 recommendation_df = filtered_df[
     filtered_df["Required_Stock"] > 0
@@ -271,7 +287,7 @@ st.dataframe(
             "Recommendation"
         ]
     ].head(20),
-    use_container_width=True,
+    width='stretch',
     hide_index=True
 )
 
@@ -282,7 +298,7 @@ st.caption("Showing the 20 products with the highest required stock.")
 
 st.markdown("---")
 
-st.header("💡 SmartStock AI - Business Insights")
+st.header(" SmartStock AI - Business Insights")
 
 total_required = filtered_df["Required_Stock"].sum()
 
@@ -311,15 +327,15 @@ top_region = (
 col1, col2 = st.columns(2)
 
 with col1:
-    st.subheader("📊 Sales Insights")
-    st.write(f"🏆 Highest Sales Category: **{top_category}**")
-    st.write(f"🌍 Highest Sales Region: **{top_region}**")
+    st.subheader(" Sales Insights")
+    st.write(f" Highest Sales Category: **{top_category}**")
+    st.write(f" Highest Sales Region: **{top_region}**")
 
 with col2:
-    st.subheader("📦 Inventory Insights")
-    st.write(f"🚨 High Priority Records: **{high_count:,}**")
-    st.write(f"📋 Records Requiring Stock: **{low_stock_count:,}**")
-    st.write(f"📦 Total Required Stock: **{total_required:,.2f}**")
+    st.subheader(" Inventory Insights")
+    st.write(f" High Priority Records: **{high_count:,}**")
+    st.write(f" Records Requiring Stock: **{low_stock_count:,}**")
+    st.write(f" Total Required Stock: **{total_required:,.2f}**")
 
 st.success(
     "SmartStock AI helps businesses make smarter sales and inventory decisions."
@@ -330,7 +346,7 @@ st.success(
 
 st.markdown("---")
 
-st.header("🤖 Machine Learning Model Performance")
+st.header(" Machine Learning Model Performance")
 
 st.info("Selected Model: Linear Regression")
 
@@ -339,9 +355,9 @@ col1, col2, col3, col4 = st.columns(4)
 col1.metric("MAE", "68.59")
 col2.metric("MSE", "7,674.61")
 col3.metric("RMSE", "87.60")
-col4.metric("R² Score", "0.3447")
+col4.metric("R-squared Score", "0.3447")
 
-st.subheader("📊 Model Comparison")
+st.subheader(" Model Comparison")
 
 model_comparison = pd.DataFrame({
     "Model": [
@@ -363,11 +379,11 @@ fig5 = px.bar(
     title="Machine Learning Models - RMSE Comparison"
 )
 
-st.plotly_chart(fig5, use_container_width=True)
+st.plotly_chart(fig5, width='stretch')
 
 st.dataframe(
     model_comparison,
-    use_container_width=True,
+    width='stretch',
     hide_index=True
 )
 
@@ -383,7 +399,7 @@ st.caption(
 
 st.markdown("---")
 
-st.header("📈 Actual vs Predicted Sales")
+st.header(" Actual vs Predicted Sales")
 
 PREDICTION_PATH = os.path.abspath(
     os.path.join(
@@ -457,7 +473,7 @@ if os.path.exists(PREDICTION_PATH):
             }
         )
 
-        st.plotly_chart(fig6, use_container_width=True)
+        st.plotly_chart(fig6, width='stretch')
 
         st.caption(
             "Based on the 14,700-row chronological test set generated by the "
@@ -469,7 +485,7 @@ if os.path.exists(PREDICTION_PATH):
         with st.expander("View Real Model Prediction Records"):
             st.dataframe(
                 prediction_filtered_df.head(100),
-                use_container_width=True,
+                width='stretch',
                 hide_index=True
             )
 
@@ -484,7 +500,7 @@ else:
 
 st.markdown("---")
 
-st.header("📦 Priority-wise Inventory Summary")
+st.header(" Priority-wise Inventory Summary")
 
 priority_stock = (
     filtered_df.groupby("Replenishment_Priority")
@@ -502,7 +518,7 @@ priority_stock = priority_stock.sort_values(
 
 st.dataframe(
     priority_stock,
-    use_container_width=True,
+    width='stretch',
     hide_index=True
 )
 
@@ -515,14 +531,14 @@ fig7 = px.bar(
     text_auto=".2f"
 )
 
-st.plotly_chart(fig7, use_container_width=True)
+st.plotly_chart(fig7, width='stretch')
 # ==========================================
 # STOCK STATUS DISTRIBUTION
 # ==========================================
 
 st.markdown("---")
 
-st.header("🔍 Stock Status Distribution")
+st.header(" Stock Status Distribution")
 
 stock_status_df = filtered_df.copy()
 
@@ -548,11 +564,11 @@ fig8 = px.pie(
     hole=0.45
 )
 
-st.plotly_chart(fig8, use_container_width=True)
+st.plotly_chart(fig8, width='stretch')
 
 st.dataframe(
     stock_summary,
-    use_container_width=True,
+    width='stretch',
     hide_index=True
 )
 # ==========================================
@@ -561,7 +577,7 @@ st.dataframe(
 
 st.markdown("---")
 
-st.header("ℹ️ About SmartStock AI")
+st.header(" About SmartStock AI")
 
 st.write("""
 **SmartStock AI** is an AI-powered Sales Forecasting
@@ -572,7 +588,7 @@ identifies stock shortages and provides inventory
 replenishment recommendations.
 """)
 
-st.subheader("🛠️ Technology Stack")
+st.subheader(" Technology Stack")
 
 col1, col2, col3 = st.columns(3)
 
@@ -588,7 +604,7 @@ with col3:
     st.write("**Dashboard**")
     st.write("Streamlit, Plotly")
 
-st.subheader("✨ Key Features")
+st.subheader(" Key Features")
 
 st.write("""
 - Sales Data Analysis

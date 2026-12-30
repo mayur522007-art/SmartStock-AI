@@ -1,0 +1,222 @@
+
+/* =========================================
+   SMARTSTOCK AI - DARK PREMIUM DASHBOARD
+   Version 2.0
+========================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --background: #080b16;
+    --surface: #111629;
+    --surface-light: #171e35;
+    --border: rgba(148, 163, 184, 0.15);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --purple: #8b5cf6;
+    --blue: #3b82f6;
+    --cyan: #22d3ee;
+}
+
+/* Main application */
+
+.stApp {
+    background:
+        radial-gradient(ellipse at 10% 0%, rgba(91, 33, 182, 0.13), transparent 35%),
+        radial-gradient(ellipse at 90% 10%, rgba(37, 99, 235, 0.12), transparent 35%),
+        var(--background);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+}
+
+[data-testid="stAppViewContainer"] {
+    background: transparent;
+}
+
+[data-testid="stHeader"] {
+    background: rgba(8, 11, 22, 0.85);
+}
+
+/* Main content */
+
+.block-container {
+    padding-top: 2.5rem;
+    padding-bottom: 3rem;
+    max-width: 1500px;
+}
+
+/* Sidebar */
+
+[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #111629 0%, #0b1020 100%);
+    border-right: 1px solid var(--border);
+}
+
+[data-testid="stSidebar"] * {
+    font-family: 'Inter', sans-serif;
+}
+
+[data-testid="stSidebar"] h1,
+[data-testid="stSidebar"] h2,
+[data-testid="stSidebar"] h3 {
+    color: #f8fafc;
+}
+
+/* Headings */
+
+h1 {
+    color: #f8fafc !important;
+    font-weight: 800 !important;
+    letter-spacing: -1.5px;
+}
+
+h2, h3 {
+    color: #e2e8f0 !important;
+    font-weight: 700 !important;
+}
+
+p, label, span {
+    font-family: 'Inter', sans-serif;
+}
+
+/* KPI metric cards */
+
+[data-testid="stMetric"] {
+    background: linear-gradient(
+        145deg,
+        rgba(30, 41, 70, 0.85),
+        rgba(17, 22, 41, 0.95)
+    );
+    border: 1px solid rgba(139, 92, 246, 0.22);
+    border-radius: 16px;
+    padding: 20px 22px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.20);
+    transition: all 0.25s ease;
+}
+
+[data-testid="stMetric"]:hover {
+    transform: translateY(-4px);
+    border-color: rgba(139, 92, 246, 0.65);
+    box-shadow: 0 12px 35px rgba(91, 33, 182, 0.18);
+}
+
+[data-testid="stMetricLabel"] {
+    color: #a5b4fc !important;
+    font-weight: 600;
+}
+
+[data-testid="stMetricValue"] {
+    color: #f8fafc !important;
+    font-size: 1.8rem;
+    font-weight: 800;
+}
+
+[data-testid="stMetricDelta"] {
+    color: #22d3ee !important;
+}
+
+/* Charts */
+
+[data-testid="stPlotlyChart"] {
+    background: rgba(17, 22, 41, 0.75);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 10px;
+    margin: 12px 0 22px 0;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+}
+
+/* Data tables */
+
+[data-testid="stDataFrame"] {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+/* Buttons */
+
+.stButton > button,
+.stDownloadButton > button {
+    background: linear-gradient(110deg, #6d28d9, #2563eb);
+    color: white !important;
+    border: none;
+    border-radius: 10px;
+    padding: 0.65rem 1.2rem;
+    font-weight: 600;
+    transition: all 0.25s ease;
+}
+
+.stButton > button:hover,
+.stDownloadButton > button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 22px rgba(99, 102, 241, 0.35);
+}
+
+/* Input fields */
+
+.stTextInput input,
+.stNumberInput input,
+.stDateInput input,
+.stSelectbox div[data-baseweb="select"],
+.stMultiSelect div[data-baseweb="select"] {
+    background-color: #171e35 !important;
+    border-color: var(--border) !important;
+    border-radius: 9px !important;
+    color: white !important;
+}
+
+/* Expanders */
+
+[data-testid="stExpander"] {
+    background: rgba(17, 22, 41, 0.75);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+/* Alerts */
+
+[data-testid="stAlert"] {
+    border-radius: 12px;
+    border: 1px solid var(--border);
+}
+
+/* Dividers */
+
+hr {
+    border-color: rgba(148, 163, 184, 0.15) !important;
+    margin: 1.5rem 0;
+}
+
+/* Captions */
+
+[data-testid="stCaptionContainer"] {
+    color: var(--muted) !important;
+    font-size: 0.82rem;
+}
+
+/* Smooth transitions */
+
+[data-testid="stVerticalBlock"] {
+    transition: opacity 0.2s ease;
+}
+
+/* Responsive layout */
+
+@media (max-width: 768px) {
+    .block-container {
+        padding: 1rem;
+    }
+
+    [data-testid="stMetric"] {
+        padding: 14px;
+    }
+
+    [data-testid="stMetricValue"] {
+        font-size: 1.35rem;
+    }
+
+    h1 {
+        font-size: 1.8rem !important;
+    }
+}
