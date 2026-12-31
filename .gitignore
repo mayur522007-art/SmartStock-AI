@@ -34,3 +34,6 @@ dashboard/app_backup_before_premium.py
 
 dashboard/*_backup_*.py
 dashboard/*_backup_*.css
+
+# Project version backups
+backups/
