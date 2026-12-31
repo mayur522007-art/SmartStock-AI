@@ -1,4 +1,4 @@
-﻿# ==========================================
+# ==========================================
 # SMARTSTOCK AI - DATE RANGE FILTER
 # ==========================================
 
@@ -30,8 +30,22 @@ if os.path.exists(CSS_PATH):
             unsafe_allow_html=True
         )
 
-st.title(" SmartStock AI")
-st.subheader("AI-Powered Sales Forecasting & Inventory Management")
+st.markdown("""
+<div class="ss-hero">
+    <div class="ss-hero-top">
+        <span class="ss-live-dot"></span>
+        <span class="ss-eyebrow">INTELLIGENT RETAIL ANALYTICS</span>
+        <span class="ss-hero-chip">AI POWERED</span>
+    </div>
+    <h1>SmartStock <span>AI</span></h1>
+    <p>Sales Forecasting <span class="ss-hero-divider">/</span> Intelligent Inventory Management</p>
+    <div class="ss-hero-foot">
+        <span>REAL-TIME BUSINESS INSIGHTS</span>
+        <span class="ss-hero-line"></span>
+        <span>SMARTER STOCK DECISIONS</span>
+    </div>
+</div>
+""", unsafe_allow_html=True)
 
 DATA_PATH = os.path.join(
     os.path.dirname(__file__),
@@ -66,7 +80,16 @@ df["Replenishment_Priority"] = np.select(
 )
 
 # Sidebar Filters
-st.sidebar.header(" Dashboard Filters")
+st.sidebar.markdown("""
+<div class="ss-sidebar-brand">
+    <div class="ss-sidebar-icon">✦</div>
+    <div>
+        <div class="ss-sidebar-title">SMARTSTOCK <span>AI</span></div>
+        <div class="ss-sidebar-subtitle">CONTROL CENTER</div>
+    </div>
+</div>
+<div class="ss-sidebar-section">DASHBOARD FILTERS</div>
+""", unsafe_allow_html=True)
 
 selected_category = st.sidebar.multiselect(
     "Select Category",
@@ -155,6 +178,7 @@ def apply_premium_chart_theme(fig):
         ),
         title_font=dict(size=18, color="#F8FAFC"),
         margin=dict(l=20, r=20, t=65, b=35),
+        transition_duration=650,
         hoverlabel=dict(
             bgcolor="#172033",
             font_color="#F8FAFC"
