@@ -1,4 +1,4 @@
-# ==========================================
+﻿# ==========================================
 # SMARTSTOCK AI - DATE RANGE FILTER
 # ==========================================
 
@@ -130,8 +130,46 @@ col4.metric(
 
 st.markdown("---")
 
-# Category Sales
-st.header(" Category-wise Sales")
+# ==========================================
+# PREMIUM 2x2 SALES & INVENTORY CHARTS
+# ==========================================
+
+chart_colors = [
+    "#8B5CF6",
+    "#3B82F6",
+    "#06B6D4",
+    "#10B981",
+    "#F59E0B"
+]
+
+# Shared premium Plotly styling
+def apply_premium_chart_theme(fig):
+    fig.update_layout(
+        template="plotly_dark",
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(
+            color="#E2E8F0",
+            family="Inter, sans-serif",
+            size=12
+        ),
+        title_font=dict(size=18, color="#F8FAFC"),
+        margin=dict(l=20, r=20, t=65, b=35),
+        hoverlabel=dict(
+            bgcolor="#172033",
+            font_color="#F8FAFC"
+        )
+    )
+    return fig
+
+
+# Two charts per row
+chart_col1, chart_col2 = st.columns(2, gap="large")
+
+
+# ==========================================
+# 1. CATEGORY-WISE SALES
+# ==========================================
 
 category_sales = (
     filtered_df.groupby("Category")["Units Sold"]
@@ -144,13 +182,34 @@ fig1 = px.bar(
     x="Category",
     y="Units Sold",
     color="Category",
-    title="Category-wise Sales"
+    title="Category-wise Sales",
+    color_discrete_sequence=chart_colors,
+    text_auto=".2s"
 )
 
-st.plotly_chart(fig1, width='stretch')
+fig1.update_traces(
+    marker_line_width=0,
+    hovertemplate="<b>%{x}</b><br>Units Sold: %{y:,.0f}<extra></extra>"
+)
 
-# Region Sales
-st.header(" Region-wise Sales")
+fig1.update_layout(
+    showlegend=False,
+    xaxis=dict(showgrid=False, title="Category"),
+    yaxis=dict(
+        title="Units Sold",
+        gridcolor="rgba(148,163,184,0.14)"
+    )
+)
+
+apply_premium_chart_theme(fig1)
+
+with chart_col1:
+    st.plotly_chart(fig1, width="stretch")
+
+
+# ==========================================
+# 2. REGION-WISE SALES
+# ==========================================
 
 region_sales = (
     filtered_df.groupby("Region")["Units Sold"]
@@ -163,13 +222,38 @@ fig2 = px.pie(
     names="Region",
     values="Units Sold",
     title="Region-wise Sales Distribution",
-    hole=0.4
+    hole=0.55,
+    color_discrete_sequence=chart_colors
 )
 
-st.plotly_chart(fig2, width='stretch')
+fig2.update_traces(
+    textposition="inside",
+    textinfo="percent+label",
+    marker=dict(
+        line=dict(color="#111827", width=2)
+    ),
+    hovertemplate="<b>%{label}</b><br>Units Sold: %{value:,.0f}<br>Share: %{percent}<extra></extra>"
+)
 
-# Monthly Sales
-st.header(" Monthly Sales Trend")
+fig2.update_layout(
+    legend=dict(
+        orientation="h",
+        yanchor="bottom",
+        y=-0.18,
+        xanchor="center",
+        x=0.5
+    )
+)
+
+apply_premium_chart_theme(fig2)
+
+with chart_col2:
+    st.plotly_chart(fig2, width="stretch")
+
+
+# ==========================================
+# 3. MONTHLY SALES TREND
+# ==========================================
 
 filtered_df["Month"] = (
     filtered_df["Date"].dt.to_period("M").astype(str)
@@ -186,13 +270,44 @@ fig3 = px.line(
     x="Month",
     y="Units Sold",
     markers=True,
-    title="Monthly Sales Trend"
+    title="Monthly Sales Trend",
+    color_discrete_sequence=["#06B6D4"]
 )
 
-st.plotly_chart(fig3, width='stretch')
+fig3.update_traces(
+    line=dict(width=3, color="#06B6D4"),
+    marker=dict(
+        size=7,
+        color="#8B5CF6",
+        line=dict(width=1, color="#F8FAFC")
+    ),
+    hovertemplate="<b>%{x}</b><br>Units Sold: %{y:,.0f}<extra></extra>"
+)
 
-# Priority Analysis
-st.header(" Replenishment Priority")
+fig3.update_layout(
+    xaxis=dict(
+        title="Month",
+        showgrid=False,
+        tickangle=-35
+    ),
+    yaxis=dict(
+        title="Units Sold",
+        gridcolor="rgba(148,163,184,0.14)"
+    )
+)
+
+apply_premium_chart_theme(fig3)
+
+# Second row
+chart_col3, chart_col4 = st.columns(2, gap="large")
+
+with chart_col3:
+    st.plotly_chart(fig3, width="stretch")
+
+
+# ==========================================
+# 4. REPLENISHMENT PRIORITY
+# ==========================================
 
 priority_summary = (
     filtered_df["Replenishment_Priority"]
@@ -202,15 +317,47 @@ priority_summary = (
 
 priority_summary.columns = ["Priority", "Records"]
 
+priority_colors = {
+    "High Priority": "#EF4444",
+    "Medium Priority": "#F59E0B",
+    "Low Priority": "#06B6D4",
+    "No Replenishment": "#10B981"
+}
+
 fig4 = px.pie(
     priority_summary,
     names="Priority",
     values="Records",
     title="Replenishment Priority Distribution",
-    hole=0.4
+    hole=0.55,
+    color="Priority",
+    color_discrete_map=priority_colors
 )
 
-st.plotly_chart(fig4, width='stretch')
+fig4.update_traces(
+    textposition="inside",
+    textinfo="percent+label",
+    marker=dict(
+        line=dict(color="#111827", width=2)
+    ),
+    hovertemplate="<b>%{label}</b><br>Records: %{value:,}<br>Share: %{percent}<extra></extra>"
+)
+
+fig4.update_layout(
+    legend=dict(
+        orientation="h",
+        yanchor="bottom",
+        y=-0.18,
+        xanchor="center",
+        x=0.5
+    )
+)
+
+apply_premium_chart_theme(fig4)
+
+with chart_col4:
+    st.plotly_chart(fig4, width="stretch")
+
 
 # Filtered Data
 st.header(" Filtered Inventory Data")
@@ -380,10 +527,25 @@ fig5 = px.bar(
     x="Model",
     y="RMSE",
     color="Model",
-    title="Machine Learning Models - RMSE Comparison"
+    title="Machine Learning Models - RMSE Comparison",
+    color_discrete_sequence=["#8B5CF6", "#3B82F6", "#06B6D4", "#10B981"],
+    text_auto=".2f"
 )
 
-st.plotly_chart(fig5, width='stretch')
+fig5.update_layout(
+    template="plotly_dark",
+    paper_bgcolor="rgba(0,0,0,0)",
+    plot_bgcolor="rgba(0,0,0,0)",
+    font=dict(color="#E2E8F0", family="Inter"),
+    title_font=dict(size=18, color="#F8FAFC"),
+    margin=dict(l=20, r=20, t=60, b=35),
+    showlegend=False,
+    xaxis=dict(showgrid=False),
+    yaxis=dict(gridcolor="rgba(148,163,184,0.12)")
+)
+fig5.update_traces(textposition="outside")
+
+st.plotly_chart(fig5, width="stretch")
 
 st.dataframe(
     model_comparison,
@@ -477,7 +639,19 @@ if os.path.exists(PREDICTION_PATH):
             }
         )
 
-        st.plotly_chart(fig6, width='stretch')
+        fig6.update_layout(
+            template="plotly_dark",
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
+            font=dict(color="#E2E8F0", family="Inter"),
+            title_font=dict(size=18, color="#F8FAFC"),
+            margin=dict(l=20, r=20, t=60, b=40),
+            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+            xaxis=dict(showgrid=False),
+            yaxis=dict(gridcolor="rgba(148,163,184,0.12)")
+        )
+        fig6.update_traces(line=dict(width=2.5), marker=dict(size=5))
+        st.plotly_chart(fig6, width="stretch")
 
         st.caption(
             "Based on the 14,700-row chronological test set generated by the "
@@ -532,10 +706,29 @@ fig7 = px.bar(
     y="Total_Required_Stock",
     color="Replenishment_Priority",
     title="Required Stock by Replenishment Priority",
-    text_auto=".2f"
+    text_auto=".2f",
+    color_discrete_map={
+        "High Priority": "#EF4444",
+        "Medium Priority": "#F59E0B",
+        "Low Priority": "#06B6D4",
+        "No Replenishment": "#10B981"
+    }
 )
 
-st.plotly_chart(fig7, width='stretch')
+fig7.update_layout(
+    template="plotly_dark",
+    paper_bgcolor="rgba(0,0,0,0)",
+    plot_bgcolor="rgba(0,0,0,0)",
+    font=dict(color="#E2E8F0", family="Inter"),
+    title_font=dict(size=18, color="#F8FAFC"),
+    margin=dict(l=20, r=20, t=60, b=35),
+    showlegend=False,
+    xaxis=dict(showgrid=False),
+    yaxis=dict(gridcolor="rgba(148,163,184,0.12)")
+)
+fig7.update_traces(textposition="outside")
+
+st.plotly_chart(fig7, width="stretch")
 # ==========================================
 # STOCK STATUS DISTRIBUTION
 # ==========================================
@@ -565,10 +758,30 @@ fig8 = px.pie(
     names="Stock Status",
     values="Records",
     title="Low Stock vs Sufficient Stock",
-    hole=0.45
+    hole=0.55,
+    color="Stock Status",
+    color_discrete_map={
+        "Low Stock": "#F59E0B",
+        "Sufficient Stock": "#06B6D4"
+    }
 )
 
-st.plotly_chart(fig8, width='stretch')
+fig8.update_traces(
+    textposition="inside",
+    textinfo="percent+label",
+    marker=dict(line=dict(color="#111827", width=2))
+)
+fig8.update_layout(
+    template="plotly_dark",
+    paper_bgcolor="rgba(0,0,0,0)",
+    plot_bgcolor="rgba(0,0,0,0)",
+    font=dict(color="#E2E8F0", family="Inter"),
+    title_font=dict(size=18, color="#F8FAFC"),
+    margin=dict(l=20, r=20, t=60, b=25),
+    legend=dict(orientation="h", yanchor="bottom", y=-0.12)
+)
+
+st.plotly_chart(fig8, width="stretch")
 
 st.dataframe(
     stock_summary,
